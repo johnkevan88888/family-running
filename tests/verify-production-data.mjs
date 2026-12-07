@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { parseCsv } from '../scripts/export-bundle-tools.mjs';
 import { createStaticServer } from '../scripts/serve-site.mjs';
 import {
     fetchProductionFile,
@@ -401,7 +402,8 @@ async function verifyLocalBrowserAndFullBundle() {
             logger: () => {}
         });
 
-        assert.equal(result.verifiedFileCount, 72);
+        const manifestRowCount = parseCsv(fixtureRepositoryManifest.toString('utf8')).length;
+        assert.equal(result.verifiedFileCount, manifestRowCount, 'all manifest entries and the manifest itself were verified');
         assert.equal(result.bundleId, currentRepositoryBundleId());
         assert.equal(result.modes.family.siteName, 'Family Running Championships');
         assert.equal(result.modes.everyone.siteName, 'Age-Graded Running Championships');

@@ -37,7 +37,7 @@ function fixture() {
     write(root, 'data/public.csv', 'released,data\n');
     write(root, 'scripts/simple-data-update.mjs', 'export const ISOLATED_DATA_UPDATE_ENGINE_VERSION = 1;\n');
     fs.copyFileSync(path.join(sourceRoot, 'scripts/data-update-context.mjs'), path.join(root, 'scripts/data-update-context.mjs'));
-    for (const file of ['export-bundle-tools.mjs', 'run-workbook-staged-export.ps1']) {
+    for (const file of ['export-bundle-tools.mjs', 'run-workbook-staged-export.ps1', 'workbook-export-contract.json']) {
         fs.copyFileSync(path.join(sourceRoot, 'scripts', file), path.join(root, 'scripts', file));
     }
     run(root, ['add', '.']);
