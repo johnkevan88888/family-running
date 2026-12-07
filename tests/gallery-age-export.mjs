@@ -17,6 +17,8 @@ async function scan(folder) {
     }
 }
 await scan(path.join(root,'data'));
+const activeContract = files.includes(path.join(root,'data','celebrity_league.csv'))
+    ? contract.celebrityLeague : contract;
 const descriptor = [`${contract.schemaDescriptorPrefix}\n`];
 for (const file of files.sort()) {
     const header = (await fs.readFile(file,'utf8')).replace(/^\uFEFF/,'').split(/\r\n|\n|\r/,1)[0];
@@ -25,8 +27,8 @@ for (const file of files.sort()) {
     }
     descriptor.push(`${path.relative(root,file).split(path.sep).join('/')}\n${header}\n`);
 }
-assert.equal(files.length,contract.publicCsvCount);
-assert.equal(createHash('sha256').update(descriptor.join('')).digest('hex').toUpperCase(),contract.schemaFingerprintSha256);
+assert.equal(files.length,activeContract.publicCsvCount);
+assert.equal(createHash('sha256').update(descriptor.join('')).digest('hex').toUpperCase(),activeContract.schemaFingerprintSha256);
 const fixture = await fs.mkdtemp(path.join(os.tmpdir(),'gallery-age-export-'));
 try {
     await fs.cp(path.join(root,'data'),path.join(fixture,'data'),{recursive:true});

@@ -1,5 +1,79 @@
 # Active Work
 
+## Celebrity League local implementation — 4 December 2026
+
+The private working XLSM now has separate Celebrity Participants and Celebrity
+Races tables. The original workbook and an atomic rollback copy were verified
+against the pre-install fingerprint. The installed workbook matches the
+candidate that produced the reviewed export. The existing combined lookup
+model, connections, participant inputs and fixed race values match the backup.
+
+The import created 160 profiles and 183 race rows. Repeating the import added
+zero rows. Excel graded 178 Ready results. Five remain in Review for an
+unverified time, date of birth, race distance or identity. The shared export
+has 323 standings, including 155 overall and five distance views. A separate
+audit checked the age at each race, score arithmetic, best-result selection,
+ranks, race details and finish-time precision against the workbook.
+
+The current capability and the extended 73-file bundle were verified. Excel
+automation reported a COM error after writing each final manifest. Both
+manifest-complete bundles passed independent CSV validation, and all 71
+pre-existing data CSVs matched after removing only bundle and update markers.
+Repository, vendor, CSV, Gallery, export and preview safety regressions passed.
+Browser smoke and the real-data celebrity distance tests passed on desktop and
+mobile in both site modes.
+
+The populated review artifact is in
+`test-artifacts/celebrity-league-preview` in the league worktree. Tracked data
+promotion and publication are pending the normal approval. See
+[the league contract](celebrity-league.md) for the first bundle review.
+
+The standard league column update is now in the private working workbook and
+the populated local preview. The table uses all eight standard columns,
+followed by the result link. The result link opens the verified timing record
+where available and the published source for other results. The standing
+export carries the workbook's race year, time class, sex/age/distance code and
+age-graded category.
+
+The revised 73-file export passed staged bundle and CSV validation. All 323
+standings kept the same ranks, times and scores, and the 71 other data files
+matched after normalizing only export markers. Six standings link to three
+verified official race records. Desktop and mobile checks covered both site
+modes and every populated distance filter. The working workbook and rollback
+copy match their independently verified fingerprints.
+
+The Nationality filter also passed in both site modes on desktop and mobile.
+Tests combined it with Distance, checked both nationalities for a dual-national
+entrant, kept the exported rank visible, and verified the empty state. The
+populated local preview returned seven British and four Australian 10 km
+standings in each site mode.
+
+Compare an athlete now displays the selected mode's All-Time result in a
+gold row at the position exported by Excel. Find comparison row jumps to
+that result. The 74-file staged bundle passed validation, and an independent
+audit checked all 142 positions against the published grades and compared
+the 72 previous data CSVs after normalizing export markers. The validated
+workbook and rollback copy are installed. The desktop and mobile tests
+covered placement after ties, nationality filtering, missing and stale
+distance results, and clearing the selection. The live local preview
+displayed the example comparison fourth overall and second at 5 km in
+both modes. The CSV validator rejected an intentionally incorrect position.
+Repository safety, vendor, CSV, Gallery, staged export, data updater, preview
+artifact and full browser smoke checks passed.
+
+## Combined Celebrity League and initials release candidate — 5 December 2026
+
+The release branch starts from current main, including the Gallery photo
+retirement in PR #177. It uses the complete reviewed 74-file Excel bundle.
+All promoted CSVs match that bundle byte for byte. The review confirmed that
+nine existing profiles switch to initials and receive new public profile IDs.
+The race results and age grades match the previous public data. This candidate
+uses the standard pull request and both-mode Deploy Preview review path.
+The release rebuilds the Gallery catalogue from the approved public data.
+The Celebrity League browser check also runs on the published artifact for
+future data refreshes. The affected News and Gallery framing fixtures resolve
+the current public IDs from the export.
+
 ## Open: browser calculation the Excel-only rule forbids — 10 November 2026
 
 `athlete.js` chooses personal bests and `leaderboard.js`/`athlete.js` compute

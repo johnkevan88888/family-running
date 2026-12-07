@@ -789,7 +789,13 @@ function prepareUpdate(options, tools) {
         tools.git,
         ['show', `${baseCommit}:scripts/workbook-export-contract.json`]
     ));
-    const expectedContractSignature = workbookContractSignature(contractDefinition);
+    const includesCelebrityLeague = captureGit(
+        tools.git,
+        ['ls-tree', '--name-only', baseCommit, '--', 'data/celebrity_league.csv']
+    ).trim() === 'data/celebrity_league.csv';
+    const expectedContractSignature = workbookContractSignature(
+        includesCelebrityLeague ? contractDefinition.celebrityLeague : contractDefinition
+    );
 
     console.log('Checking the private workbook export contract...');
     const preflight = runCommand('powershell.exe', createWorkbookExportArguments({

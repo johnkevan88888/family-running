@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { createStaticServer, resolveSiteRoot } from '../scripts/serve-site.mjs';
 import { launchChromium, waitForLoadedImage } from '../scripts/browser-runtime.mjs';
+import { parseCsv } from '../scripts/export-bundle-tools.mjs';
 
 // These are generated diagrams, not photographs or face detection. Colour is
 // deliberately checked in the rendered screenshot, not merely in CSS values.
@@ -23,11 +24,16 @@ const dimensions = [
     ['wide', 1200, 300], ['landscape', 600, 400],
     ['portrait', 360, 540], ['tall', 240, 960]
 ];
-const groupAthletes = ['carolyn-kevan', 'david-graham-kevan', 'gareth-devine', 'mariia-bulycheva'];
+const [overallHeader, overallLeader] = parseCsv(await fs.readFile(
+    path.join(siteRoot, 'data/everyone/overall-alltime-official-everyone.csv'), 'utf8'
+));
+const everyoneLeaderId = overallLeader?.[overallHeader.indexOf('Athlete ID')];
+assert.ok(everyoneLeaderId, 'the Everyone podium fixture needs its exported lead athlete ID');
+const groupAthletes = ['carolyn-kevan', 'david-graham-kevan', everyoneLeaderId, 'mariia-bulycheva'];
 const faces = new Map([
     ['carolyn-kevan', { x: 0.12, y: 0.18, zoom: 2, colour: [255, 30, 50] }],
     ['david-graham-kevan', { x: 0.88, y: 0.18, zoom: 2, colour: [0, 240, 255] }],
-    ['gareth-devine', { x: 0.12, y: 0.18, zoom: 2, colour: [255, 30, 50] }],
+    [everyoneLeaderId, { x: 0.12, y: 0.18, zoom: 2, colour: [255, 30, 50] }],
     ['mariia-bulycheva', { x: 0.88, y: 0.18, zoom: 2, colour: [0, 240, 255] }],
     ['john-kevan', { x: 0.5, y: 0.07, zoom: 1.6, colour: [255, 30, 220] }]
 ]);

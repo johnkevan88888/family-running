@@ -73,7 +73,10 @@ function functionSource(source, signature) {
     return source.slice(start, start + end.index);
 }
 
-const expectedWorkbookSignature = workbookContractSignature(contractDefinition);
+const hasCelebrityLeague = await fs.access(path.join(repoRoot, 'data', 'celebrity_league.csv'))
+    .then(() => true, () => false);
+const effectiveWorkbookContract = hasCelebrityLeague ? contractDefinition.celebrityLeague : contractDefinition;
+const expectedWorkbookSignature = workbookContractSignature(effectiveWorkbookContract);
 assert.match(contractDefinition.contractId, /:official-news-distances=7$/);
 const priorDistanceContract = {
     ...contractDefinition,
@@ -101,19 +104,19 @@ const schemaFingerprint = createHash('sha256')
     .toUpperCase();
 
 assert.equal(contractDefinition.version, 1);
-assert.equal(csvFiles.length, contractDefinition.publicCsvCount);
-assert.equal(Buffer.byteLength(descriptor, 'utf8'), 14911);
-assert.equal(schemaFingerprint, contractDefinition.schemaFingerprintSha256);
+assert.equal(csvFiles.length, effectiveWorkbookContract.publicCsvCount);
+assert.equal(Buffer.byteLength(descriptor, 'utf8'), hasCelebrityLeague ? 15211 : 14911);
+assert.equal(schemaFingerprint, effectiveWorkbookContract.schemaFingerprintSha256);
 assert.equal(
     expectedWorkbookSignature,
-    `${contractDefinition.contractId}:schema-sha256=${schemaFingerprint}`
+    `${effectiveWorkbookContract.contractId}:schema-sha256=${schemaFingerprint}`
 );
 
 const manifestLines = (await fs.readFile(
     path.join(repoRoot, 'data', 'export_manifest.csv'),
     'utf8'
 )).trim().split(/\r\n|\n|\r/);
-assert.equal(manifestLines.length - 1, contractDefinition.manifestEntryCount);
+assert.equal(manifestLines.length - 1, effectiveWorkbookContract.manifestEntryCount);
 
 for (const scope of ['family', 'everyone']) {
     const header = (await fs.readFile(

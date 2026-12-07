@@ -176,6 +176,7 @@ const repositoryChecks = [
     ['Gallery photo result details tests', ['tests/gallery-photo-details.mjs']],
     ['Photo-only actual-candidate browser tests', ['tests/gallery-photo-review-browser.mjs']],
     ['Championship photo-framing browser tests', ['tests/gallery-podium-framing-browser.mjs']],
+    ['Celebrity League browser and data contract', ['tests/celebrity-league-browser.mjs']],
     ['Browser smoke tests', ['tests/browser-smoke.mjs']]
 ];
 

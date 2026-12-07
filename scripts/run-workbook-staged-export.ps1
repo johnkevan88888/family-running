@@ -71,21 +71,29 @@ $approvedStagingBase = Resolve-CanonicalAbsoluteDirectoryPath `
     'approved staging root'
 $contractDefinitionPath = Join-Path $PSScriptRoot 'workbook-export-contract.json'
 
-if (-not $ExpectedContractSignature) {
-    if (-not (Test-Path -LiteralPath $contractDefinitionPath -PathType Leaf)) {
-        throw "Workbook export contract definition not found: $contractDefinitionPath"
-    }
+$celebrityContractSignature = ''
+if (-not (Test-Path -LiteralPath $contractDefinitionPath -PathType Leaf)) {
+    throw "Workbook export contract definition not found: $contractDefinitionPath"
+}
 
-    try {
-        $contractDefinition = Get-Content -LiteralPath $contractDefinitionPath -Raw | ConvertFrom-Json
-        $ExpectedContractSignature = `
-            [string]$contractDefinition.contractId + `
-            ':schema-sha256=' + `
-            [string]$contractDefinition.schemaFingerprintSha256
-    } catch {
-        throw "Workbook export contract definition is invalid: $($_.Exception.Message)"
+try {
+    $contractDefinition = Get-Content -LiteralPath $contractDefinitionPath -Raw | ConvertFrom-Json
+    $legacyContractSignature = [string]$contractDefinition.contractId +
+        ':schema-sha256=' + [string]$contractDefinition.schemaFingerprintSha256
+    $celebrityContractSignature = [string]$contractDefinition.celebrityLeague.contractId +
+        ':schema-sha256=' + [string]$contractDefinition.celebrityLeague.schemaFingerprintSha256
+} catch {
+    throw "Workbook export contract definition is invalid: $($_.Exception.Message)"
+}
+
+if (-not $ExpectedContractSignature) {
+    $ExpectedContractSignature = if (Test-Path -LiteralPath (Join-Path $repoRoot 'data\celebrity_league.csv')) {
+        $celebrityContractSignature
+    } else {
+        $legacyContractSignature
     }
 }
+$includeCelebrityLeague = $ExpectedContractSignature -ceq $celebrityContractSignature
 if (
     [string]::IsNullOrWhiteSpace($ExpectedContractSignature) -or
     $ExpectedContractSignature -cne $ExpectedContractSignature.Trim() -or
@@ -162,7 +170,11 @@ try {
     $contractMacroName = `
         "'$($workbook.Name)'!AthleteComparisonExport.GetWebsiteExportContractForAutomation"
     try {
-        $actualWorkbookContract = [string]$excel.Run($contractMacroName)
+        $actualWorkbookContract = if ($includeCelebrityLeague) {
+            [string]$excel.Run($contractMacroName, $true)
+        } else {
+            [string]$excel.Run($contractMacroName)
+        }
     } catch {
         throw @"
 The selected private workbook cannot prove that it implements the website-data
@@ -209,7 +221,11 @@ weaken staged validation or selectively copy missing CSV files.
     # mismatch reads as an unexplained refusal rather than a comparison.
     Write-Output "Passing staged root: $stagedRoot"
 
-    $failure = [string]$excel.Run($macroName, $stagedRoot)
+    $failure = if ($includeCelebrityLeague) {
+        [string]$excel.Run($macroName, $stagedRoot, $true)
+    } else {
+        [string]$excel.Run($macroName, $stagedRoot)
+    }
 
     if ($failure) {
         throw @"

@@ -7,6 +7,15 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const validatorPath = path.join(repoRoot, 'scripts', 'validate-csv.mjs');
 const sourceData = path.join(repoRoot, 'data');
+const [resultHeaders, ...publicResults] = parseCsvDocument(
+    (await fs.readFile(path.join(sourceData, 'athlete_results.csv'), 'utf8')).replace(/^\uFEFF/, '')
+);
+const mileSources = publicResults.map(row => csvRowObject(resultHeaders, row)).filter(row =>
+    row.Date === '13/09/2025' && row.Distance === '1 Mile' && row.Time === '00:11:18' &&
+    row.Event === 'Worcester Half' && row.TimeClass === 'Official'
+);
+if (mileSources.length !== 1) throw new Error('Expected a unique official source result for the one-mile News fixture.');
+const [mileSource] = mileSources;
 const officialNewsHeaders = [
     'SortOrder',
     'SourceRow',
@@ -295,7 +304,7 @@ const cases = [
             await mutateOfficialNewsMatchingRow(
                 root,
                 'everyone',
-                row => row.AthleteID === 'jess-graham-kevan',
+                row => row.SourceRow === '91',
                 'Time',
                 '00:11:18.6'
             );
@@ -308,7 +317,7 @@ const cases = [
             await mutateOfficialNewsMatchingRow(
                 root,
                 'everyone',
-                row => row.AthleteID === 'jess-graham-kevan',
+                row => row.SourceRow === '91',
                 'CurrentDistanceRankAfter',
                 '1'
             );
@@ -835,7 +844,7 @@ const cases = [
             await mutateOfficialNewsMatchingRow(
                 root,
                 'everyone',
-                row => row.AthleteID === 'jess-graham-kevan',
+                row => row.SourceRow === '91',
                 'SourceRow',
                 '85'
             );
@@ -1404,8 +1413,8 @@ function validOfficialNewsRows(bundleId, mode) {
         officialNewsRow({
             SortOrder: '4',
             SourceRow: '91',
-            AthleteID: 'jess-graham-kevan',
-            AthleteName: 'Jess Graham-Kevan',
+            AthleteID: mileSource.AthleteID,
+            AthleteName: mileSource.Participant,
             ResultDate: '13/09/2025',
             Distance: '1 Mile',
             Time: '00:11:18.2',

@@ -6,5 +6,11 @@
   "officialResultNewsColumnCount": 64,
   "schemaDescriptorPrefix": "family-running-workbook-export-contract-v1",
   "schemaFingerprintAlgorithm": "paths-and-headers-v1",
-  "schemaFingerprintSha256": "8DB4735B1F2D7BF2F363C5A4F4B33E1955B205E7A3E58DC77D3D776471793806"
+  "schemaFingerprintSha256": "8DB4735B1F2D7BF2F363C5A4F4B33E1955B205E7A3E58DC77D3D776471793806",
+  "celebrityLeague": {
+    "contractId": "family-running:web-export:v1:public-csv=74:official-news-columns=64:official-news-distances=7:celebrity-league=3",
+    "publicCsvCount": 74,
+    "manifestEntryCount": 73,
+    "schemaFingerprintSha256": "9EC5915971782A1F9531C7AD872CED53BE7C14770FA8E61C3CD25D4D7CFEB71B"
+  }
 }
