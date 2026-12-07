@@ -74,6 +74,12 @@ The Celebrity League browser check also runs on the published artifact for
 future data refreshes. The affected News and Gallery framing fixtures resolve
 the current public IDs from the export.
 
+On 7 December, the PR #178 conflict was resolved with the fictional News
+fixtures introduced by PR #179. Export regression tests, both-mode
+Celebrity League browser checks, and repository and Gallery validation
+passed on the combined tree. Its public site and all 74 CSVs match the
+approved preview byte for byte.
+
 ## Open: browser calculation the Excel-only rule forbids — 10 November 2026
 
 `athlete.js` chooses personal bests and `leaderboard.js`/`athlete.js` compute
