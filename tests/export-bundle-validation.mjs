@@ -217,6 +217,31 @@ const cases = [
         mutate: async () => {}
     },
     {
+        name: 'consistent fictional athlete anonymisation preserves News validation',
+        expectPass: true,
+        mutate: async root => {
+            for (const file of await listBundleCsvFiles(root)) {
+                const original = await fs.readFile(file, 'utf8');
+                const anonymised = original.replaceAll('fixture-mile-runner', 'p-0123456789abcdef0123456789abcdef')
+                    .replaceAll('Fixture Mile Runner', 'FMR');
+                if (anonymised !== original) await fs.writeFile(file, anonymised);
+            }
+        }
+    },
+    {
+        name: 'consistent fictional athlete removal preserves News validation',
+        expectPass: true,
+        mutate: async root => {
+            const id = 'fixture-mile-runner';
+            await removeOfficialNewsMatchingRow(root, 'everyone', row => row.AthleteID === id);
+            await removeFixtureAthleteRows(root, 'data/athlete_results.csv', ['AthleteID'], id);
+            await removeFixtureAthleteRows(root, 'data/everyone/age_grade_standards.csv', ['AthleteId'], id);
+            await removeFixtureAthleteRows(root, 'data/everyone/age_grade_calculator.csv', ['AthleteId'], id);
+            await removeFixtureAthleteRows(root, 'data/everyone/athlete_comparison_targets.csv',
+                ['ChallengerAthleteId', 'StandardAthleteId'], id);
+        }
+    },
+    {
         name: 'header-only official result News exports',
         expectPass: true,
         mutate: async root => {
@@ -295,7 +320,7 @@ const cases = [
             await mutateOfficialNewsMatchingRow(
                 root,
                 'everyone',
-                row => row.AthleteID === 'jess-graham-kevan',
+                row => row.AthleteID === 'fixture-mile-runner',
                 'Time',
                 '00:11:18.6'
             );
@@ -308,7 +333,7 @@ const cases = [
             await mutateOfficialNewsMatchingRow(
                 root,
                 'everyone',
-                row => row.AthleteID === 'jess-graham-kevan',
+                row => row.AthleteID === 'fixture-mile-runner',
                 'CurrentDistanceRankAfter',
                 '1'
             );
@@ -377,7 +402,7 @@ const cases = [
             await mutateOfficialNewsMatchingRow(
                 root,
                 'family',
-                row => row.ResultDate === '31/08/2019',
+                row => row.ResultDate === '31/08/1999',
                 'TimeImprovementSeconds',
                 '25'
             );
@@ -465,8 +490,8 @@ const cases = [
                 medalAfter: 'Gold'
             });
             await configureOfficialNewsDisplacement(root, 'everyone', 3, 'CurrentDistance', {
-                athleteId: 'ben-graham-kevan',
-                athleteName: 'Ben Graham-Kevan',
+                athleteId: 'fixture-family-runner',
+                athleteName: 'Fixture Family Runner',
                 medalBefore: 'Gold',
                 medalAfter: 'Silver'
             });
@@ -485,8 +510,8 @@ const cases = [
                 medalAfter: 'Silver'
             });
             await configureOfficialNewsDisplacement(root, 'everyone', 3, 'CurrentDistance', {
-                athleteId: 'ben-graham-kevan',
-                athleteName: 'Ben Graham-Kevan',
+                athleteId: 'fixture-family-runner',
+                athleteName: 'Fixture Family Runner',
                 medalBefore: 'Silver',
                 medalAfter: 'Bronze'
             });
@@ -510,8 +535,8 @@ const cases = [
             'must be blank unless the focal athlete moves into a different medal position.',
         mutate: async root => {
             await configureOfficialNewsDisplacement(root, 'everyone', 1, 'CurrentDistance', {
-                athleteId: 'ben-graham-kevan',
-                athleteName: 'Ben Graham-Kevan',
+                athleteId: 'fixture-family-runner',
+                athleteName: 'Fixture Family Runner',
                 medalBefore: 'Bronze',
                 medalAfter: 'No medal'
             });
@@ -519,7 +544,7 @@ const cases = [
     },
     {
         name: 'official result News rejects a displaced athlete outside the selected site mode',
-        expected: 'CurrentDistanceDisplacedAthleteID "jim-chambers" is not eligible for the family site mode.',
+        expected: 'CurrentDistanceDisplacedAthleteID "fixture-everyone-runner" is not eligible for the family site mode.',
         mutate: async root => {
             await configureOfficialNewsMedalSnapshot(
                 root,
@@ -535,8 +560,8 @@ const cases = [
                 { mode: 'family', dataRowNumber: 1 }
             );
             await configureOfficialNewsDisplacement(root, 'family', 1, 'CurrentDistance', {
-                athleteId: 'jim-chambers',
-                athleteName: 'Jim Chambers',
+                athleteId: 'fixture-everyone-runner',
+                athleteName: 'Fixture Everyone Runner',
                 medalBefore: 'Gold',
                 medalAfter: 'Silver'
             });
@@ -548,7 +573,7 @@ const cases = [
             'CurrentDistanceDisplacedAthleteID and CurrentDistanceDisplacedAthleteName must match ' +
             'one athlete identity in data/athlete_results.csv.',
         mutate: async root => {
-            await mutateOfficialNewsRow(root, 'everyone', 2, 'CurrentDistanceDisplacedAthleteName', 'Jim Chambers');
+            await mutateOfficialNewsRow(root, 'everyone', 2, 'CurrentDistanceDisplacedAthleteName', 'Fixture Everyone Runner');
         }
     },
     {
@@ -564,8 +589,8 @@ const cases = [
         expected: 'CurrentDistanceDisplacedAthleteID must identify a different athlete from AthleteID.',
         mutate: async root => {
             await configureOfficialNewsDisplacement(root, 'everyone', 2, 'CurrentDistance', {
-                athleteId: 'jim-chambers',
-                athleteName: 'Jim Chambers',
+                athleteId: 'fixture-everyone-runner',
+                athleteName: 'Fixture Everyone Runner',
                 medalBefore: 'Bronze',
                 medalAfter: 'No medal'
             });
@@ -683,18 +708,18 @@ const cases = [
         expectPass: true,
         mutate: async root => {
             const newsChanges = [
-                ['07/10/2017', 'AgeGrade', '51.3%'],
-                ['07/10/2017', 'AgeGradeExact', '51.31%'],
-                ['14/10/2017', 'AgeGrade', '53.4%'],
-                ['14/10/2017', 'AgeGradeExact', '53.445%'],
-                ['14/10/2017', 'PreviousBestAgeGrade', '51.3%'],
-                ['14/10/2017', 'PreviousBestAgeGradeExact', '51.31%'],
-                ['14/10/2017', 'AgeGradeImprovementExact', '2.135%'],
-                ['14/10/2017', 'AgeGradeImprovement', '+2.14 pp'],
-                ['11/11/2017', 'PreviousBestAgeGrade', '53.4%'],
-                ['11/11/2017', 'PreviousBestAgeGradeExact', '53.445%'],
-                ['11/11/2017', 'AgeGradeImprovementExact', '0.455%'],
-                ['11/11/2017', 'AgeGradeImprovement', '+0.46 pp']
+                ['07/10/1997', 'AgeGrade', '51.3%'],
+                ['07/10/1997', 'AgeGradeExact', '51.31%'],
+                ['14/10/1997', 'AgeGrade', '53.4%'],
+                ['14/10/1997', 'AgeGradeExact', '53.445%'],
+                ['14/10/1997', 'PreviousBestAgeGrade', '51.3%'],
+                ['14/10/1997', 'PreviousBestAgeGradeExact', '51.31%'],
+                ['14/10/1997', 'AgeGradeImprovementExact', '2.135%'],
+                ['14/10/1997', 'AgeGradeImprovement', '+2.14 pp'],
+                ['11/11/1997', 'PreviousBestAgeGrade', '53.4%'],
+                ['11/11/1997', 'PreviousBestAgeGradeExact', '53.445%'],
+                ['11/11/1997', 'AgeGradeImprovementExact', '0.455%'],
+                ['11/11/1997', 'AgeGradeImprovement', '+0.46 pp']
             ];
 
             for (const mode of ['family', 'everyone']) {
@@ -702,7 +727,7 @@ const cases = [
                     await mutateOfficialNewsMatchingRow(
                         root,
                         mode,
-                        row => row.AthleteID === 'ben-graham-kevan' && row.ResultDate === resultDate,
+                        row => row.AthleteID === 'fixture-family-runner' && row.ResultDate === resultDate,
                         field,
                         value
                     );
@@ -710,13 +735,13 @@ const cases = [
             }
 
             for (const [date, ageGrade] of [
-                ['07/10/2017', '51.3%'],
-                ['14/10/2017', '53.4%']
+                ['07/10/1997', '51.3%'],
+                ['14/10/1997', '53.4%']
             ]) {
                 await mutateBundleCsvMatchingRow(
                     root,
                     'data/athlete_results.csv',
-                    row => row.AthleteID === 'ben-graham-kevan' && row.Date === date,
+                    row => row.AthleteID === 'fixture-family-runner' && row.Date === date,
                     'AgeGrade',
                     ageGrade
                 );
@@ -773,7 +798,7 @@ const cases = [
             await removeOfficialNewsMatchingRow(
                 root,
                 'everyone',
-                row => row.AthleteID === 'ben-graham-kevan' && row.ResultDate === '31/08/2019'
+                row => row.AthleteID === 'fixture-family-runner' && row.ResultDate === '31/08/1999'
             );
         }
     },
@@ -782,7 +807,7 @@ const cases = [
         expected: 'Duplicate News rows match data/athlete_results.csv row',
         mutate: async root => {
             for (const [field, value] of [
-                ['ResultDate', '31/08/2019'],
+                ['ResultDate', '31/08/1999'],
                 ['Time', '00:24:51'],
                 ['AgeGrade', '52.8%'],
                 ['AgeGradeExact', '52.8%']
@@ -795,12 +820,12 @@ const cases = [
         name: 'quoted comma quote and multiline source Event validates',
         expectPass: true,
         mutate: async root => {
-            const event = 'Worcester, "Riverside"\nSecond line';
+            const event = 'Fixture, "Riverside"\nSecond line';
             for (const mode of ['family', 'everyone']) {
                 await mutateOfficialNewsMatchingRow(
                     root,
                     mode,
-                    row => row.AthleteID === 'ben-graham-kevan' && row.ResultDate === '07/10/2017',
+                    row => row.AthleteID === 'fixture-family-runner' && row.ResultDate === '07/10/1997',
                     'Event',
                     event
                 );
@@ -808,7 +833,7 @@ const cases = [
             await mutateBundleCsvMatchingRow(
                 root,
                 'data/athlete_results.csv',
-                row => row.AthleteID === 'ben-graham-kevan' && row.Date === '07/10/2017',
+                row => row.AthleteID === 'fixture-family-runner' && row.Date === '07/10/1997',
                 'Event',
                 event
             );
@@ -835,7 +860,7 @@ const cases = [
             await mutateOfficialNewsMatchingRow(
                 root,
                 'everyone',
-                row => row.AthleteID === 'jess-graham-kevan',
+                row => row.AthleteID === 'fixture-mile-runner',
                 'SourceRow',
                 '85'
             );
@@ -864,9 +889,9 @@ const cases = [
     },
     {
         name: 'News athlete is in the wrong site mode',
-        expected: 'AthleteID "jim-chambers" is not eligible for the family site mode.',
+        expected: 'AthleteID "fixture-everyone-runner" is not eligible for the family site mode.',
         mutate: async root => {
-            await mutateOfficialNewsRow(root, 'family', 1, 'AthleteID', 'jim-chambers');
+            await mutateOfficialNewsRow(root, 'family', 1, 'AthleteID', 'fixture-everyone-runner');
         }
     },
     {
@@ -970,42 +995,30 @@ const cases = [
         name: 'malformed athlete-comparison target pace',
         expected: 'RequiredPacePerKm "3:37" must use m:ss.s',
         mutate: async root => {
-            const manifestFile = path.join(root, 'data', 'export_manifest.csv');
-            const manifestLines = splitLines(await fs.readFile(manifestFile, 'utf8'));
-            const [bundleId, exportedAt, schemaVersion] = manifestLines[1].split(',');
-            manifestLines.push(
-                `${bundleId},${exportedAt},${schemaVersion},family,data/family/athlete_comparison_targets.csv,2`
-            );
-            await fs.writeFile(manifestFile, `${manifestLines.join('\r\n')}\r\n`);
-
-            const comparisonFile = path.join(root, 'data', 'family', 'athlete_comparison_targets.csv');
-            const rows = [
-                'ChallengerAthleteId,StandardAthleteId,Distance,BenchmarkType,StandardTime,StandardAgeGrade,StandardDate,StandardEvent,StandardTimeClass,RequiredTimeToBeat,RequiredPacePerKm,RequiredPacePerMile,SortOrder,ExportBundleID',
-                `john-kevan,carolyn-kevan,5 km,Best Age Grade,00:25:20,78.0%,28/03/2026,Northern Counties Womens Relay,Official,00:18:08,3:37,5:50.1,101,${bundleId}`,
-                `john-kevan,carolyn-kevan,5 km,Fastest Time,00:23:27,77.8%,16/11/2019,Northern Masters 5k Championships,Official,00:18:11,3:38.2,5:51.1,102,${bundleId}`
-            ];
-            await fs.writeFile(comparisonFile, `${rows.join('\r\n')}\r\n`);
+            const relativePath = 'data/family/athlete_comparison_targets.csv';
+            const rows = parseCsvDocument(await fs.readFile(path.join(root, relativePath), 'utf8'));
+            const column = rows[0].indexOf('RequiredPacePerKm');
+            const standardColumn = rows[0].indexOf('StandardAthleteId');
+            const row = rows.slice(1).find(row => row[standardColumn] === 'fixture-family-runner');
+            if (!row || column < 0) throw new Error('Missing synthetic comparison target.');
+            row[column] = '3:37';
+            await writeFixtureCsv(root, relativePath, rows);
         }
     },
     {
         name: 'incomplete athlete-comparison pair matrix',
         expected: 'is missing the Best Age Grade benchmark',
         mutate: async root => {
-            const manifestFile = path.join(root, 'data', 'export_manifest.csv');
-            const manifestLines = splitLines(await fs.readFile(manifestFile, 'utf8'));
-            const [bundleId, exportedAt, schemaVersion] = manifestLines[1].split(',');
-            manifestLines.push(
-                `${bundleId},${exportedAt},${schemaVersion},family,data/family/athlete_comparison_targets.csv,2`
-            );
-            await fs.writeFile(manifestFile, `${manifestLines.join('\r\n')}\r\n`);
-
-            const comparisonFile = path.join(root, 'data', 'family', 'athlete_comparison_targets.csv');
-            const rows = [
-                'ChallengerAthleteId,StandardAthleteId,Distance,BenchmarkType,StandardTime,StandardAgeGrade,StandardDate,StandardEvent,StandardTimeClass,RequiredTimeToBeat,RequiredPacePerKm,RequiredPacePerMile,SortOrder,ExportBundleID',
-                `john-kevan,carolyn-kevan,5 km,Best Age Grade,00:25:20,78.0%,28/03/2026,Northern Counties Womens Relay,Official,00:18:08,3:37.6,5:50.1,101,${bundleId}`,
-                `john-kevan,carolyn-kevan,5 km,Fastest Time,00:23:27,77.8%,16/11/2019,Northern Masters 5k Championships,Official,00:18:11,3:38.2,5:51.1,102,${bundleId}`
-            ];
-            await fs.writeFile(comparisonFile, `${rows.join('\r\n')}\r\n`);
+            const relativePath = 'data/family/athlete_comparison_targets.csv';
+            const rows = parseCsvDocument(await fs.readFile(path.join(root, relativePath), 'utf8'));
+            const standardColumn = rows[0].indexOf('StandardAthleteId');
+            const benchmarkColumn = rows[0].indexOf('BenchmarkType');
+            const rowIndex = rows.findIndex((row, index) => index > 0 &&
+                row[standardColumn] === 'fixture-family-runner' &&
+                row[benchmarkColumn] === 'Best Age Grade');
+            if (rowIndex < 1) throw new Error('Missing synthetic comparison benchmark.');
+            rows.splice(rowIndex, 1);
+            await writeFixtureCsv(root, relativePath, rows);
         }
     },
     // A workbook status marker on the participant renames the athlete's key in
@@ -1015,16 +1028,16 @@ const cases = [
     // to fail on it anyway.
     {
         name: 'workbook marker leaked into the athlete key',
-        expected: 'AthleteID "*john-kevan" must be lowercase letters and digits separated by single hyphens.',
+        expected: 'AthleteID "*fixture-family-runner" must be lowercase letters and digits separated by single hyphens.',
         mutate: async root => {
             for (const file of await listBundleCsvFiles(root)) {
                 const text = await fs.readFile(file, 'utf8');
 
-                if (!text.includes('john-kevan')) {
+                if (!text.includes('fixture-family-runner')) {
                     continue;
                 }
 
-                await fs.writeFile(file, text.replace(/\bjohn-kevan\b/g, '*john-kevan'));
+                await fs.writeFile(file, text.replace(/\bfixture-family-runner\b/g, '*fixture-family-runner'));
             }
         }
     },
@@ -1214,6 +1227,7 @@ for (const testCase of cases) {
 
     try {
         await fs.cp(sourceData, path.join(root, 'data'), { recursive: true });
+        await installIndependentNewsAthletes(root);
         await installValidOfficialNewsExports(root);
         await testCase.mutate(root);
         const result = await runValidator(root);
@@ -1246,8 +1260,8 @@ async function installFiveMileNewsFixture(root) {
     const resultsFile = path.join(root, 'data', 'athlete_results.csv');
     const results = parseCsvDocument(await fs.readFile(resultsFile, 'utf8'));
     const fields = {
-        AthleteID: 'ben-graham-kevan', Participant: 'Ben Graham-Kevan',
-        Date: '01/01/2010', Distance: '5 Mile', Time: '00:45:00',
+        AthleteID: 'fixture-family-runner', Participant: 'Fixture Family Runner',
+        Date: '01/01/1990', Distance: '5 Mile', Time: '00:45:00',
         AgeGrade: '40.0%', Event: 'Synthetic five-mile fixture', TimeClass: 'Official', AgeAtRace: '6',
         ExportBundleID: results[1][results[0].indexOf('ExportBundleID')]
     };
@@ -1270,6 +1284,124 @@ async function installFiveMileNewsFixture(root) {
     await writeOfficialNews(root, mode, news);
     await setManifestRowCount(root, `data/${mode}/official_result_news.csv`, news.length - 1);
     }
+}
+
+// Fictional News identities and performances exist only in disposable test
+// bundles. The live export is never modified or used as an identity fixture.
+// Retain the surrounding bundle and extend its linked tables consistently.
+async function installIndependentNewsAthletes(root) {
+    const resultsPath = 'data/athlete_results.csv';
+    const results = parseCsvDocument(await fs.readFile(path.join(root, resultsPath), 'utf8'));
+    const bundleId = results[1][results[0].indexOf('ExportBundleID')];
+    const fictionalNews = validOfficialNewsRows(bundleId, 'everyone')
+        .map(row => csvRowObject(officialNewsHeaders, row));
+    const fictionalResults = fictionalNews.map(news => {
+        const [hours, minutes, seconds] = news.Time.split(':').map(Number);
+        const roundedSeconds = Math.round(hours * 3600 + minutes * 60 + seconds);
+        const time = [Math.floor(roundedSeconds / 3600), Math.floor(roundedSeconds / 60) % 60, roundedSeconds % 60]
+            .map(value => String(value).padStart(2, '0')).join(':');
+        return {
+            AthleteID: news.AthleteID, Participant: news.AthleteName,
+            Date: news.ResultDate, Distance: news.Distance, Time: time,
+            AgeGrade: news.AgeGrade, Event: news.Event, TimeClass: 'Official',
+            AgeAtRace: '35', ExportBundleID: bundleId
+        };
+    });
+    const fictionalNames = new Map(fictionalResults.map(row => [row.AthleteID, row.Participant]));
+    const existingIds = new Set(results.slice(1).map(row => row[results[0].indexOf('AthleteID')]));
+    for (const id of fictionalNames.keys()) {
+        if (existingIds.has(id)) throw new Error('Synthetic fixture athlete ID collides with export: ' + id);
+    }
+    results.push(...fictionalResults.map(row => results[0].map(field => row[field] ?? '')));
+    await writeFixtureCsv(root, resultsPath, results);
+
+    for (const mode of ['family', 'everyone']) {
+        const fixtureIds = mode === 'family' ? ['fixture-family-runner'] : [...fictionalNames.keys()];
+        const standardsPath = 'data/' + mode + '/age_grade_standards.csv';
+        const standards = parseCsvDocument(await fs.readFile(path.join(root, standardsPath), 'utf8'));
+        const standardIdColumn = standards[0].indexOf('AthleteId');
+        const originalIds = [...new Set(standards.slice(1).map(row => row[standardIdColumn]))];
+        const templateId = originalIds[0];
+        if (!templateId) throw new Error('No age-grade standard schema template in ' + mode);
+        const standardTemplates = standards.slice(1).filter(row => row[standardIdColumn] === templateId);
+        for (const id of fixtureIds) {
+            for (const template of standardTemplates) {
+                const row = [...template];
+                row[standardIdColumn] = id;
+                standards.push(row);
+            }
+        }
+        await writeFixtureCsv(root, standardsPath, standards);
+
+        const calculatorPath = 'data/' + mode + '/age_grade_calculator.csv';
+        const calculator = parseCsvDocument(await fs.readFile(path.join(root, calculatorPath), 'utf8'));
+        const calculatorTemplates = calculator.slice(1).map(row => csvRowObject(calculator[0], row))
+            .filter(row => row.AthleteId === templateId);
+        if (calculatorTemplates.length !== 5) throw new Error('Missing calculator fixture templates in ' + mode);
+        for (const id of fixtureIds) {
+            for (const template of calculatorTemplates) {
+                const row = { ...template, AthleteId: id, Participant: fictionalNames.get(id) };
+                calculator.push(calculator[0].map(field => row[field] ?? ''));
+            }
+        }
+        await writeFixtureCsv(root, calculatorPath, calculator);
+
+        // Extend the copied comparison matrix for the fictional challengers
+        // and standards without weakening the production validator.
+        const comparisonPath = 'data/' + mode + '/athlete_comparison_targets.csv';
+        const comparisons = parseCsvDocument(await fs.readFile(path.join(root, comparisonPath), 'utf8'));
+        const headers = comparisons[0];
+        const uniqueTemplates = new Map();
+        for (const values of comparisons.slice(1)) {
+            const row = csvRowObject(headers, values);
+            const key = [row.StandardAthleteId, row.Period || 'All Time', row.Distance,
+                row.StandardTimeClass, row.BenchmarkType].join('|');
+            if (!uniqueTemplates.has(key)) uniqueTemplates.set(key, row);
+        }
+        for (const challenger of fixtureIds) {
+            for (const template of uniqueTemplates.values()) {
+                const row = { ...template, ChallengerAthleteId: challenger };
+                comparisons.push(headers.map(field => row[field] ?? ''));
+            }
+        }
+        for (const standard of fixtureIds) {
+            const performances = fictionalResults.filter(row => row.AthleteID === standard && row.Distance === '5 km');
+            if (!performances.length) continue; // 1 Mile has no comparison table.
+            const best = performances.reduce((a, b) => parseFloat(a.AgeGrade) >= parseFloat(b.AgeGrade) ? a : b);
+            const fastest = performances.reduce((a, b) => a.Time <= b.Time ? a : b);
+            for (const challenger of [...originalIds, ...fixtureIds]) {
+                if (challenger === standard) continue;
+                for (const [type, performance, sortOrder] of [
+                    ['Best Age Grade', best, '101'], ['Fastest Time', fastest, '102']
+                ]) {
+                    const row = {
+                        ChallengerAthleteId: challenger, StandardAthleteId: standard,
+                        Distance: '5 km', BenchmarkType: type, StandardTime: performance.Time,
+                        StandardAgeGrade: performance.AgeGrade, StandardDate: performance.Date,
+                        StandardEvent: performance.Event, StandardTimeClass: 'Official', Period: 'All Time',
+                        RequiredTimeToBeat: '00:25:00', RequiredPacePerKm: '5:00.0',
+                        RequiredPacePerMile: '8:02.8', SortOrder: sortOrder, ExportBundleID: bundleId
+                    };
+                    comparisons.push(headers.map(field => row[field] ?? ''));
+                }
+            }
+        }
+        await writeFixtureCsv(root, comparisonPath, comparisons);
+    }
+}
+
+async function writeFixtureCsv(root, relativePath, rows) {
+    await fs.writeFile(path.join(root, relativePath),
+        rows.map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n');
+    await setManifestRowCount(root, relativePath, rows.length - 1);
+}
+
+async function removeFixtureAthleteRows(root, relativePath, fields, id) {
+    const rows = parseCsvDocument(await fs.readFile(path.join(root, relativePath), 'utf8'));
+    const indexes = fields.map(field => rows[0].indexOf(field));
+    if (indexes.some(index => index < 0)) throw new Error('Missing fixture identity column in ' + relativePath);
+    await writeFixtureCsv(root, relativePath, rows.filter((row, i) => i === 0 ||
+        !indexes.some(index => row[index] === id)));
 }
 
 async function installValidOfficialNewsExports(root) {
@@ -1300,14 +1432,14 @@ function validOfficialNewsRows(bundleId, mode) {
         officialNewsRow({
             SortOrder: '1',
             SourceRow: '163',
-            AthleteID: 'jim-chambers',
-            AthleteName: 'Jim Chambers',
-            ResultDate: '15/08/2026',
+            AthleteID: 'fixture-everyone-runner',
+            AthleteName: 'Fixture Everyone Runner',
+            ResultDate: '15/08/2006',
             Distance: '5 km',
             Time: '00:26:01',
             AgeGrade: '67.0%',
             AgeGradeExact: '67.001%',
-            Event: 'Kingston Parkrun',
+            Event: 'Fixture North 5k',
             TimeClass: 'Official',
             MilestoneType: 'Age Grade PB',
             PreviousBestAgeGrade: '67.0%',
@@ -1333,14 +1465,14 @@ function validOfficialNewsRows(bundleId, mode) {
         officialNewsRow({
             SortOrder: '2',
             SourceRow: '151',
-            AthleteID: 'jim-chambers',
-            AthleteName: 'Jim Chambers',
-            ResultDate: '01/08/2026',
+            AthleteID: 'fixture-everyone-runner',
+            AthleteName: 'Fixture Everyone Runner',
+            ResultDate: '01/08/2006',
             Distance: '5 km',
             Time: '00:26:01',
             AgeGrade: '67.0%',
             AgeGradeExact: '66.997%',
-            Event: 'Derry City Parkrun',
+            Event: 'Fixture East 5k',
             TimeClass: 'Official',
             MilestoneType: 'Age Grade PB',
             PreviousBestAgeGrade: '66.8%',
@@ -1352,8 +1484,8 @@ function validOfficialNewsRows(bundleId, mode) {
             CurrentDistancePlacesGained: '1',
             CurrentDistanceMedalEntry: 'Bronze',
             CurrentDistanceMedalAfter: 'Bronze',
-            CurrentDistanceDisplacedAthleteID: 'ben-graham-kevan',
-            CurrentDistanceDisplacedAthleteName: 'Ben Graham-Kevan',
+            CurrentDistanceDisplacedAthleteID: 'fixture-family-runner',
+            CurrentDistanceDisplacedAthleteName: 'Fixture Family Runner',
             CurrentDistanceDisplacedMedalBefore: 'Bronze',
             CurrentDistanceDisplacedMedalAfter: 'No medal',
             CurrentOverallRankBefore: '6',
@@ -1370,14 +1502,14 @@ function validOfficialNewsRows(bundleId, mode) {
         officialNewsRow({
             SortOrder: '3',
             SourceRow: '112',
-            AthleteID: 'jim-chambers',
-            AthleteName: 'Jim Chambers',
-            ResultDate: '23/02/2026',
+            AthleteID: 'fixture-everyone-runner',
+            AthleteName: 'Fixture Everyone Runner',
+            ResultDate: '23/02/2006',
             Distance: '5 km',
             Time: '00:25:47.1',
             AgeGrade: '66.8%',
             AgeGradeExact: '66.76%',
-            Event: 'Strabane Triathlon Club Lifford 5k',
+            Event: 'Fixture West 5k',
             TimeClass: 'Official',
             MilestoneType: 'Age Grade + Raw-Time PB',
             PreviousBestTime: '00:25:54.2',
@@ -1404,14 +1536,14 @@ function validOfficialNewsRows(bundleId, mode) {
         officialNewsRow({
             SortOrder: '4',
             SourceRow: '91',
-            AthleteID: 'jess-graham-kevan',
-            AthleteName: 'Jess Graham-Kevan',
-            ResultDate: '13/09/2025',
+            AthleteID: 'fixture-mile-runner',
+            AthleteName: 'Fixture Mile Runner',
+            ResultDate: '13/09/2005',
             Distance: '1 Mile',
             Time: '00:11:18.2',
             AgeGrade: '46.3%',
             AgeGradeExact: '46.31%',
-            Event: 'Worcester Half',
+            Event: 'Fixture Mile Event',
             TimeClass: 'Official',
             MilestoneType: 'First Official Result',
             CurrentOverallRankAfter: '12',
@@ -1421,14 +1553,14 @@ function validOfficialNewsRows(bundleId, mode) {
         officialNewsRow({
             SortOrder: '5',
             SourceRow: '86',
-            AthleteID: 'jim-chambers',
-            AthleteName: 'Jim Chambers',
-            ResultDate: '13/09/2025',
+            AthleteID: 'fixture-everyone-runner',
+            AthleteName: 'Fixture Everyone Runner',
+            ResultDate: '13/09/2005',
             Distance: '5 km',
             Time: '00:25:54.2',
             AgeGrade: '66.5%',
             AgeGradeExact: '66.51%',
-            Event: 'Derry City Parkrun',
+            Event: 'Fixture East 5k',
             TimeClass: 'Official',
             MilestoneType: 'First Official Result',
             CurrentDistanceRankAfter: '5',
@@ -1444,14 +1576,14 @@ function validOfficialNewsRows(bundleId, mode) {
         officialNewsRow({
             SortOrder: '6',
             SourceRow: '54',
-            AthleteID: 'ben-graham-kevan',
-            AthleteName: 'Ben Graham-Kevan',
-            ResultDate: '31/08/2019',
+            AthleteID: 'fixture-family-runner',
+            AthleteName: 'Fixture Family Runner',
+            ResultDate: '31/08/1999',
             Distance: '5 km',
             Time: '00:24:51',
             AgeGrade: '52.8%',
             AgeGradeExact: '52.8%',
-            Event: 'Worcester Parkrun',
+            Event: 'Fixture South 5k',
             TimeClass: 'Official',
             MilestoneType: 'Raw-Time PB',
             PreviousBestTime: '00:25:17',
@@ -1470,14 +1602,14 @@ function validOfficialNewsRows(bundleId, mode) {
         officialNewsRow({
             SortOrder: '7',
             SourceRow: '32',
-            AthleteID: 'ben-graham-kevan',
-            AthleteName: 'Ben Graham-Kevan',
-            ResultDate: '11/11/2017',
+            AthleteID: 'fixture-family-runner',
+            AthleteName: 'Fixture Family Runner',
+            ResultDate: '11/11/1997',
             Distance: '5 km',
             Time: '00:25:17',
             AgeGrade: '53.9%',
             AgeGradeExact: '53.90%',
-            Event: 'Worcester Parkrun',
+            Event: 'Fixture South 5k',
             TimeClass: 'Official',
             MilestoneType: 'Age Grade + Raw-Time PB',
             PreviousBestTime: '00:26:32',
@@ -1504,14 +1636,14 @@ function validOfficialNewsRows(bundleId, mode) {
         officialNewsRow({
             SortOrder: '8',
             SourceRow: '30',
-            AthleteID: 'ben-graham-kevan',
-            AthleteName: 'Ben Graham-Kevan',
-            ResultDate: '14/10/2017',
+            AthleteID: 'fixture-family-runner',
+            AthleteName: 'Fixture Family Runner',
+            ResultDate: '14/10/1997',
             Distance: '5 km',
             Time: '00:26:32',
             AgeGrade: '51.3%',
             AgeGradeExact: '51.31%',
-            Event: 'Worcester Parkrun',
+            Event: 'Fixture South 5k',
             TimeClass: 'Official',
             MilestoneType: 'Age Grade + Raw-Time PB',
             PreviousBestTime: '00:26:42',
@@ -1538,14 +1670,14 @@ function validOfficialNewsRows(bundleId, mode) {
         officialNewsRow({
             SortOrder: '9',
             SourceRow: '29',
-            AthleteID: 'ben-graham-kevan',
-            AthleteName: 'Ben Graham-Kevan',
-            ResultDate: '07/10/2017',
+            AthleteID: 'fixture-family-runner',
+            AthleteName: 'Fixture Family Runner',
+            ResultDate: '07/10/1997',
             Distance: '5 km',
             Time: '00:26:42',
             AgeGrade: '51.0%',
             AgeGradeExact: '51.01%',
-            Event: 'Worcester Parkrun',
+            Event: 'Fixture South 5k',
             TimeClass: 'Official',
             MilestoneType: 'First Official Result',
             CurrentDistanceRankAfter: '7',
@@ -1558,7 +1690,7 @@ function validOfficialNewsRows(bundleId, mode) {
 
     if (mode === 'family') {
         return rows
-            .filter(row => row[officialNewsColumn.get('AthleteID')] === 'ben-graham-kevan')
+            .filter(row => row[officialNewsColumn.get('AthleteID')] === 'fixture-family-runner')
             .map((row, index) => {
                 const siteRow = [...row];
                 siteRow[officialNewsColumn.get('SortOrder')] = String(index + 1);
