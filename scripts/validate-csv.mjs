@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const ageGradeContract = require('../age-grade-contract.js');
+const celebrityLeague = require('../celebrity-league-contract.js');
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const validationRoot = process.env.CSV_VALIDATION_ROOT
@@ -176,6 +177,63 @@ const warnings = [];
 const csvCache = new Map();
 
 validateExportBundleIntegrity();
+validateCelebrityLeagueExport();
+
+function validateCelebrityLeagueExport() {
+    const { celebrityLeaguePath, comparisonPlacementsPath, readCelebrityLeague, readComparisonPlacements } = celebrityLeague;
+    const hasLeague = fs.existsSync(path.join(validationRoot, celebrityLeaguePath));
+    const hasPlacements = fs.existsSync(path.join(validationRoot, comparisonPlacementsPath));
+    if (!hasLeague && !hasPlacements) return;
+    if (!hasLeague || !hasPlacements) {
+        addError(comparisonPlacementsPath, 1, 'Celebrity standings and comparison placements must be exported together.');
+        return;
+    }
+
+    const manifest = toObjects(parseCsvFile(manifestFile), manifestFile);
+    const entry = manifest.find(row => row.RelativePath === celebrityLeaguePath);
+    const placementsEntry = manifest.find(row => row.RelativePath === comparisonPlacementsPath);
+    if (!entry || !placementsEntry) return; // The bundle validator already reports unlisted files.
+
+    let leagues;
+    try {
+        leagues = readCelebrityLeague(parseCsvFile(celebrityLeaguePath), entry.ExportBundleID, Number(entry.DataRowCount));
+    } catch (error) {
+        addError(celebrityLeaguePath, 1, error.message);
+        return;
+    }
+
+    try {
+        const placements = readComparisonPlacements(parseCsvFile(comparisonPlacementsPath), placementsEntry.ExportBundleID,
+            Number(placementsEntry.DataRowCount), leagues);
+        validateComparisonPlacementSources(comparisonPlacementsPath, placements, leagues);
+    } catch (error) {
+        addError(comparisonPlacementsPath, 1, error.message);
+    }
+}
+
+function validateComparisonPlacementSources(file, placements, leagues) {
+    for (const site of siteModes) {
+        for (const [league, slug] of celebrityLeague.comparisonSlugs) {
+            if (!leagues.get(league)?.length) continue;
+            const source = `data/${site}/${slug}-alltime-all-${site}.csv`;
+            const rows = toObjects(readCsvRequired(source, ['Athlete ID', 'Age Graded Score']), source).filter(row => row['Athlete ID']);
+            const positions = placements.get(site).get(league) ?? new Map();
+            if (positions.size !== rows.length) {
+                addError(file, 1, `Comparison placement count disagrees with ${source}.`);
+            }
+            const standings = leagues.get(league);
+            for (const row of rows) {
+                const offset = positions.get(row['Athlete ID']);
+                const grade = Number.parseFloat(row['Age Graded Score']);
+                const earlier = offset === 0 ? Infinity : Number.parseFloat(standings[offset - 1]?.AgeGrade);
+                const later = offset === standings.length ? -Infinity : Number.parseFloat(standings[offset]?.AgeGrade);
+                if (!(earlier >= grade && grade > later)) {
+                    addError(file, 1, `Comparison placement for ${row['Athlete ID']} disagrees with ${source} or the celebrity scores.`);
+                }
+            }
+        }
+    }
+}
 
 const athleteRows = readCsvRequired('data/athlete_results.csv', [
     'AthleteID',

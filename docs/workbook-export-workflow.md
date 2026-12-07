@@ -69,6 +69,10 @@ The gate rejects relative or ambiguous paths, the repository root, tracked
 The legacy direct-to-`data/` path has been retired. A workbook export must never
 start by overwriting tracked public data.
 
+The [Celebrity League](celebrity-league.md) documents the optional extended
+bundle used for the first celebrity-data review. The regular bundle remains
+available during that review.
+
 ## Authoritative export-bundle contract
 
 Repository validation in `scripts/validate-csv.mjs` is authoritative.

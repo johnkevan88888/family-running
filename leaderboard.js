@@ -675,12 +675,6 @@ function toggleCrownHistory(button) {
     button.querySelector('.crown-history-symbol').textContent = expanded ? '[+]' : '[-]';
 }
 
-const leaderboardMedals = new Map([
-    ['1', '&#129351;'],
-    ['2', '&#129352;'],
-    ['3', '&#129353;']
-]);
-
 function renderChampionshipPodium(rows, title) {
     const headers = rows[0] || [];
     const rankedRows = rows
@@ -750,25 +744,6 @@ function podiumInitials(participant) {
         .join('');
 
     return initials || '?';
-}
-
-function renderAgeGradedCategory(value) {
-    const category = String(value || '').toLowerCase();
-    const presentation = new Map([
-        ['recreational', ['recreational', 'Recreational']],
-        ['club', ['club', 'Club']],
-        ['local competitive', ['local', 'Local']],
-        ['regional class', ['regional', 'Regional']],
-        ['national class', ['national', 'National']],
-        ['world class', ['world', 'World']]
-    ]).get(category);
-
-    if (!presentation) {
-        return null;
-    }
-
-    const [className, label] = presentation;
-    return `<span class="${className}" aria-label="${escapeHTML(value)}">${label}</span>`;
 }
 
 function renderLeaderboardTable(rows) {
@@ -844,7 +819,7 @@ function renderLeaderboardTable(rows) {
             // Match on the rank column itself, so an unrelated column that
             // happens to hold "1" is never replaced by a medal.
             if (cellIndex === rankIndex && leaderboardMedals.has(value)) {
-                cell = `<span class="medal">${leaderboardMedals.get(value)}</span>`;
+                cell = renderLeaderboardRank(value);
             }
 
             const renderedCategory = renderAgeGradedCategory(value);

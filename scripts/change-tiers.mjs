@@ -85,6 +85,7 @@ export const dataTierChecks = Object.freeze([
     'tests/gallery-thumbnail-layout.mjs',
     'tests/gallery-photo-review-browser.mjs',
     'tests/gallery-podium-framing-browser.mjs',
+    'tests/celebrity-league-browser.mjs',
     'tests/browser-smoke.mjs'
 ]);
 

@@ -114,7 +114,7 @@ if (contractProblems.length) {
     process.exit(1);
 }
 
-for (const requiredFile of ['CNAME', 'robots.txt', 'index.html', 'championships.html', 'hall-of-fame.html', 'records.html', 'gallery.html', 'calculator.html', 'overview.html', 'athlete.html', 'analytics.js', 'records.js', 'gallery.css', 'gallery-contract.js', 'gallery.js', 'calculator.js', 'gallery-data/family.json', 'gallery-data/everyone.json', 'gallery-data/hidden-athlete-ids.json', 'assets/brand/ace-of-race-mark.svg', 'assets/brand/favicon-32.png', 'assets/brand/apple-touch-icon.png', 'assets/brand/og-image.png', 'vendor/chart.umd.min.js', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'data/family/webtables.csv', 'data/everyone/webtables.csv', 'data/family/absolute_records.csv', 'data/everyone/absolute_records.csv']) {
+for (const requiredFile of ['CNAME', 'robots.txt', 'index.html', 'championships.html', 'hall-of-fame.html', 'records.html', 'celebrity-league.html', 'celebrity-league.css', 'celebrity-league-contract.js', 'celebrity-league.js', 'gallery.html', 'calculator.html', 'overview.html', 'athlete.html', 'analytics.js', 'records.js', 'gallery.css', 'gallery-contract.js', 'gallery.js', 'calculator.js', 'gallery-data/family.json', 'gallery-data/everyone.json', 'gallery-data/hidden-athlete-ids.json', 'assets/brand/ace-of-race-mark.svg', 'assets/brand/favicon-32.png', 'assets/brand/apple-touch-icon.png', 'assets/brand/og-image.png', 'vendor/chart.umd.min.js', 'vendor/chartjs-adapter-date-fns.bundle.min.js', 'data/family/webtables.csv', 'data/everyone/webtables.csv', 'data/family/absolute_records.csv', 'data/everyone/absolute_records.csv']) {
     try {
         await fs.access(path.join(outputDir, requiredFile));
     } catch {

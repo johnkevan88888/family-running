@@ -1,0 +1,96 @@
+.celebrity-league-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+}
+
+.celebrity-league-filters:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1rem;
+}
+
+.celebrity-league-filters > div:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.celebrity-league-filters select {
+    padding: 0.4rem 0.65rem;
+    border: 1px solid currentColor;
+    border-radius: 0.25rem;
+    background: #fff;
+    color: #102a43;
+    font: inherit;
+}
+
+.celebrity-league table th,
+.celebrity-league table td {
+    text-align: left;
+}
+
+.celebrity-league .celebrity-details {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.85em;
+}
+
+.celebrity-league .celebrity-grade {
+    font-weight: 700;
+}
+
+#celebrity-comparison-status:empty {
+    margin: 0;
+}
+
+.celebrity-league tbody tr > .cell-rank {
+    background: transparent;
+}
+
+.celebrity-league tbody tr[data-rank="1"] > .cell-rank {
+    background: rgba(255, 215, 0, 0.15);
+}
+
+.celebrity-league tbody tr[data-rank="2"] > .cell-rank {
+    background: rgba(192, 192, 192, 0.15);
+}
+
+.celebrity-league tbody tr[data-rank="3"] > .cell-rank {
+    background: rgba(205, 127, 50, 0.15);
+}
+
+.celebrity-league tbody tr.celebrity-comparison-row {
+    background: #fff0a8;
+    box-shadow: inset 5px 0 #835600;
+    scroll-margin-block: 1rem;
+}
+
+.celebrity-league tbody tr.celebrity-comparison-row > td {
+    border-block: 1px solid #a77717;
+}
+
+.celebrity-league .celebrity-comparison-label {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 0.25rem;
+    background: #704700;
+    color: #fff;
+    font-weight: 700;
+}
+
+@media (max-width: 650px) {
+    .celebrity-league-heading {
+        align-items: center;
+    }
+
+    .celebrity-league tbody tr.celebrity-comparison-row {
+        border-color: #a77717;
+    }
+
+    .celebrity-league tbody tr.celebrity-comparison-row > td {
+        border-block: 0;
+    }
+}

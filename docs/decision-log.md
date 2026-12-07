@@ -1,5 +1,27 @@
 # Decision Log
 
+## Celebrity leagues use the championship standards and separate participants — 4 December 2026
+
+The canonical Excel workbook has independent Celebrity Participants and
+Celebrity Races tables, joined by celebrity IDs. The grading rules use the
+same lookup tables and age-on-race-day calculation as championship races.
+The celebrity export owns its own best-result selection and rankings.
+
+The website displays one shared league in both existing site modes.
+The workbook exports overall and per-distance standings, keyed in the
+bundle manifest. The existing 72-file capability stays available during
+review. When the shared celebrity file is promoted as part of the complete
+74-file bundle, the guided updater requests the extended contract. The
+export supplies the standard league columns, including the time class and
+age-graded category. The time class records whether a result is backed by
+official timing or a published source. Dates of birth, grading factors and
+editorial notes remain private.
+
+The athlete comparison reads the active site mode's existing All-Time
+leaderboard exports and a workbook-exported insertion position based on the
+published age grades. A visitor-selected result is highlighted and unranked.
+Changing distance switches both the workbook-exported result and its position.
+
 ## The suite can run checks in parallel, and `--jobs=1` is the revert — 9 November 2026
 
 Per-check timings taken from a CI log show one check, `Gallery D1

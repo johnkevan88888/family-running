@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, follow">
+    <meta name="description" content="Compare published celebrity race results by age grade and distance.">
+    <meta name="theme-color" content="#102A43">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ace of Race">
+    <meta property="og:title" content="Celebrity League | Ace of Race">
+    <meta property="og:description" content="Compare published celebrity race results by age grade and distance.">
+    <meta property="og:image" content="https://www.aceofrace.com/assets/brand/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="assets/brand/ace-of-race-mark.svg" type="image/svg+xml">
+    <link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+    <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+    <title>Celebrity League | Family Running Championships</title>
+    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="celebrity-league.css">
+</head>
+
+<body data-page="celebrity-league">
+
+<header data-site-header></header>
+
+<main>
+    <section class="page-intro" aria-labelledby="celebrity-league-title">
+        <h2 id="celebrity-league-title">Celebrity League</h2>
+        <p>Each celebrity’s best age-graded finish across the selected distances. Age grading compares
+            a result with a standard for the runner’s age on race day, sex and distance.</p>
+    </section>
+    <section class="leaderboard-section celebrity-league" id="celebrity-league" aria-labelledby="celebrity-league-results">
+        <div class="celebrity-league-heading">
+            <h3 id="celebrity-league-results">League standings</h3>
+            <div id="celebrity-league-filters" class="celebrity-league-filters" hidden>
+                <div>
+                    <label for="celebrity-distance">Distance</label>
+                    <select id="celebrity-distance">
+                        <option value="Overall">All distances</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="celebrity-nationality">Nationality</label>
+                    <select id="celebrity-nationality">
+                        <option value="">All nationalities</option>
+                    </select>
+                </div>
+                <div id="celebrity-comparison-filter" hidden>
+                    <label for="celebrity-comparison">Compare an athlete</label>
+                    <select id="celebrity-comparison">
+                        <option value="">No athlete selected</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <p id="celebrity-league-status" role="status">Loading celebrity results…</p>
+        <a id="celebrity-comparison-jump" href="#celebrity-comparison-row" hidden>Find comparison row</a>
+        <p id="celebrity-comparison-status" role="status"></p>
+        <div id="celebrity-league-rows"></div>
+    </section>
+</main>
+
+<footer class="site-privacy-note">
+    Privacy-friendly, cookie-free visit statistics are provided by
+    <a href="https://www.goatcounter.com/" rel="external">GoatCounter</a>.
+</footer>
+
+<script src="analytics.js" defer></script>
+<script src="utils.js" defer></script>
+<script src="site-navigation.js" defer></script>
+<script src="celebrity-league-contract.js" defer></script>
+<script src="celebrity-league.js" defer></script>
+
+</body>
+</html>

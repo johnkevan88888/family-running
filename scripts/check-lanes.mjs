@@ -52,6 +52,7 @@ export const artifactScripts = Object.freeze([
 export const browserResource = 'browser';
 export const browserScripts = Object.freeze([
     'tests/browser-smoke.mjs',
+    'tests/celebrity-league-browser.mjs',
     'tests/gallery-admin-browser.mjs',
     'tests/gallery-batch-owner-browser.mjs',
     'tests/gallery-family-uploader-browser.mjs',
@@ -86,6 +87,7 @@ export const browserScripts = Object.freeze([
  */
 export const publishedSiteScripts = Object.freeze([
     'tests/browser-smoke.mjs',
+    'tests/celebrity-league-browser.mjs',
     'tests/gallery-photo-details.mjs',
     'tests/gallery-photo-review-browser.mjs',
     'tests/gallery-podium-framing-browser.mjs',

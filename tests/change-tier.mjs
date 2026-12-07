@@ -274,6 +274,7 @@ assert.deepEqual([...dataTierChecks].sort(), [
     'scripts/validate-gallery.mjs',
     'tests/age-grade-contract.mjs',
     'tests/browser-smoke.mjs',
+    'tests/celebrity-league-browser.mjs',
     'tests/export-bundle-validation.mjs',
     'tests/gallery-age-export.mjs',
     'tests/gallery-contract.mjs',

@@ -1,5 +1,18 @@
 const csvCache = new Map();
 const athleteLinkSites = new Set(['family', 'everyone']);
+const leaderboardMedals = new Map([
+    ['1', '&#129351;'],
+    ['2', '&#129352;'],
+    ['3', '&#129353;']
+]);
+const ageGradedCategoryPresentation = new Map([
+    ['recreational', ['recreational', 'Recreational']],
+    ['club', ['club', 'Club']],
+    ['local competitive', ['local', 'Local']],
+    ['regional class', ['regional', 'Regional']],
+    ['national class', ['national', 'National']],
+    ['world class', ['world', 'World']]
+]);
 
 window.dateDisplay = (function () {
     const monthNames = [
@@ -423,6 +436,20 @@ function escapeHTML(value) {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+}
+
+function renderLeaderboardRank(value) {
+    const rank = escapeHTML(value);
+    const medal = leaderboardMedals.get(value);
+    return medal ? `<span class="medal" role="img" aria-label="Rank ${rank}">${medal}</span>` : rank;
+}
+
+function renderAgeGradedCategory(value) {
+    const category = ageGradedCategoryPresentation.get(String(value || '').toLowerCase());
+    if (!category) return null;
+
+    const [className, label] = category;
+    return `<span class="${className}" aria-label="${escapeHTML(value)}">${label}</span>`;
 }
 
 // Call sites pass raw exported values. Escaping lives here so no caller can

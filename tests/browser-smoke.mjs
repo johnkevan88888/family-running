@@ -2746,6 +2746,7 @@ async function assertPrimaryNavigation(page, mode, viewport, activePage) {
         ['News', 'news.html'],
         ['Hall of Fame', 'hall-of-fame.html'],
         ['Records', 'records.html'],
+        ['Celebrity League', 'celebrity-league.html'],
         ['Gallery', 'gallery.html'],
         ['Head to Head', 'calculator.html'],
         ['Calculator', 'age-grade-calculator.html'],
