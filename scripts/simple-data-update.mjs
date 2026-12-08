@@ -88,7 +88,15 @@ function runFullTestSuite() {
 const REPOSITORY = 'johnkevan88888/family-running';
 const BASE_BRANCH = 'main';
 const REQUIRED_CHECK = 'Test static site';
-const EXPECTED_PUBLIC_CSV_COUNT = 72;
+export function expectedProductionCsvCount(definition, extended) {
+    const contract = extended ? definition?.celebrityLeague : definition;
+    const count = contract?.publicCsvCount;
+    if (!Number.isSafeInteger(count) || count <= 0 ||
+        contract.manifestEntryCount !== count - 1) {
+        throw new Error('Invalid production CSV count contract.');
+    }
+    return count;
+}
 const routineDerivedDataFiles = Object.freeze([
     galleryAdminCatalogOutputRelativePath
 ]);
@@ -1577,6 +1585,14 @@ async function verifyMergedUpdateInProduction(state, tools) {
         `${state.commitSha}:data/export_manifest.csv`
     ]);
     const committedBundleId = readExportBundleId(committedManifest);
+    const contractDefinition = JSON.parse(captureGit(tools.git, [
+        'show', `${state.commitSha}:scripts/workbook-export-contract.json`
+    ]));
+    const extended = captureGit(tools.git, [
+        'ls-tree', '--name-only', state.commitSha, '--',
+        'data/celebrity_league.csv'
+    ]).trim() === 'data/celebrity_league.csv';
+    const expectedCsvCount = expectedProductionCsvCount(contractDefinition, extended);
 
     if (
         state.expectedExportBundleId &&
@@ -1614,12 +1630,12 @@ async function verifyMergedUpdateInProduction(state, tools) {
 
     if (
         production.bundleId !== state.expectedExportBundleId ||
-        production.verifiedFileCount !== EXPECTED_PUBLIC_CSV_COUNT
+        production.verifiedFileCount !== expectedCsvCount
     ) {
         throw new Error(
             `Production proof returned bundle ${production.bundleId} with ` +
             `${production.verifiedFileCount} CSV files; expected bundle ` +
-            `${state.expectedExportBundleId} with ${EXPECTED_PUBLIC_CSV_COUNT} files.`
+            `${state.expectedExportBundleId} with ${expectedCsvCount} files.`
         );
     }
 

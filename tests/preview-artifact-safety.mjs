@@ -16,6 +16,7 @@ import {
     resolvePreviewOutputDir
 } from '../scripts/preview-artifact-contract.mjs';
 import { publishedSiteEntries } from '../scripts/published-site-entries.mjs';
+import { updateHomeVariable } from '../scripts/data-update-context.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const trackedDataRoot = path.join(repoRoot, 'data');
@@ -182,7 +183,8 @@ const canary = path.join(sacrificialRoot, 'canary.txt');
 try {
     await fs.writeFile(canary, 'must survive a refused build\n', 'utf8');
 
-    const refused = await runBuild({ PREVIEW_OUTPUT_DIR: sacrificialRoot });
+    // Exercise inherited updater context even in ordinary CI.
+    const refused = await runBuild({ PREVIEW_OUTPUT_DIR: sacrificialRoot, [updateHomeVariable]: repoRoot });
 
     assert.notEqual(refused.code, 0, 'The build accepted an output directory outside test-artifacts/.');
     assert.match(refused.output, /Refusing to build the preview artifact/);
@@ -585,10 +587,16 @@ console.log('PASS - the artifact build enforces all publication contracts and pu
 console.log('Preview artifact safety tests passed.');
 
 function runBuild(env) {
+    // This disposable build tree is not the managed updater. Strip only
+    // its inherited updater authority; leave the parent and real guards intact.
+    const childEnv = { ...process.env, ...env };
+    for (const key of Object.keys(childEnv)) {
+        if (key.toUpperCase() === updateHomeVariable.toUpperCase()) delete childEnv[key];
+    }
     return new Promise((resolve, reject) => {
         const child = spawn(process.execPath, [buildScript], {
             cwd: throwawayRoot,
-            env: { ...process.env, ...env },
+            env: childEnv,
             stdio: ['ignore', 'pipe', 'pipe']
         });
         let output = '';
