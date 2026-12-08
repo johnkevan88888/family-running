@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+    expectedProductionCsvCount,
     assessDataPullRequestIdentity,
     assessPublishableDataChange,
     assessRequiredDataChecks,
@@ -77,6 +78,10 @@ const hasCelebrityLeague = await fs.access(path.join(repoRoot, 'data', 'celebrit
     .then(() => true, () => false);
 const effectiveWorkbookContract = hasCelebrityLeague ? contractDefinition.celebrityLeague : contractDefinition;
 const expectedWorkbookSignature = workbookContractSignature(effectiveWorkbookContract);
+assert.equal(expectedProductionCsvCount(contractDefinition, false), 72);
+assert.equal(expectedProductionCsvCount(contractDefinition, true), 74);
+assert.throws(() => expectedProductionCsvCount({}, true));
+assert.throws(() => expectedProductionCsvCount({ publicCsvCount: 74, manifestEntryCount: 71 }, false));
 assert.match(contractDefinition.contractId, /:official-news-distances=7$/);
 const priorDistanceContract = {
     ...contractDefinition,
@@ -388,6 +393,8 @@ const verifyMergedBody = functionSource(
     'async function verifyMergedUpdateInProduction'
 );
 assert.match(verifyMergedBody, /state\.commitSha}:data\/export_manifest\.csv/);
+assert.match(verifyMergedBody, /state\.commitSha}:scripts\/workbook-export-contract\.json/);
+assert.match(verifyMergedBody, /production\.verifiedFileCount !== expectedCsvCount/);
 assert.match(verifyMergedBody, /waitForRecordedPagesDeployment/);
 assert.match(verifyMergedBody, /verifyProductionData/);
 assert.match(verifyMergedBody, /state\.phase = 'production-verified'/);
